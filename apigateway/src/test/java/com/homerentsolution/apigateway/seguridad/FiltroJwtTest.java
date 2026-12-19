@@ -167,6 +167,18 @@ class FiltroJwtTest {
         debeResponder(403);
     }
 
+    @Test
+    void comentarios_verEsPublico_publicarSoloInquilino() {
+        enviar(HttpMethod.GET, "/api/v1/comentarios/propiedad/1", null);
+        debePasar();
+        enviar(HttpMethod.GET, "/api/v1/comentarios", null);
+        debeResponder(401);
+        enviar(HttpMethod.POST, "/api/v1/comentarios", acceso("ANFITRION"));
+        debeResponder(403);
+        enviar(HttpMethod.POST, "/api/v1/comentarios", acceso("INQUILINO"));
+        debePasar();
+    }
+
     // ===== Tokens inválidos =====
 
     @Test
