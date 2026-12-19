@@ -113,6 +113,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
         if (HttpMethod.POST.equals(metodo) && ruta.equals("/api/v1/contacto")) {
             return true; // cualquier visitante puede escribir por el formulario de contacto
         }
+        if (HttpMethod.GET.equals(metodo) && ruta.startsWith("/api/v1/comentarios/propiedad/")) {
+            return true; // las reseñas de una propiedad las ve cualquier visitante
+        }
         return HttpMethod.POST.equals(metodo) && ruta.equals("/api/v1/precios/calcular");
     }
 
@@ -131,6 +134,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
             if (HttpMethod.GET.equals(metodo)) {
                 return "INQUILINO".equals(rol) || "ANFITRION".equals(rol); // ver reservas
             }
+        }
+        if (ruta.equals("/api/v1/comentarios") && HttpMethod.POST.equals(metodo)) {
+            return "INQUILINO".equals(rol); // publicar una reseña
         }
         return false;
     }
