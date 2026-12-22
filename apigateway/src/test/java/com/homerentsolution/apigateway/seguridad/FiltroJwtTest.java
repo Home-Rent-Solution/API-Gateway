@@ -179,6 +179,22 @@ class FiltroJwtTest {
         debePasar();
     }
 
+    @Test
+    void seguros_planesPublicos_contratarYVerLosPropiosSoloInquilino() {
+        enviar(HttpMethod.GET, "/api/v1/seguros/planes", null);
+        debePasar();
+        enviar(HttpMethod.POST, "/api/v1/seguros", null);
+        debeResponder(401);
+        enviar(HttpMethod.POST, "/api/v1/seguros", acceso("ANFITRION"));
+        debeResponder(403);
+        enviar(HttpMethod.POST, "/api/v1/seguros", acceso("INQUILINO"));
+        debePasar();
+        enviar(HttpMethod.GET, "/api/v1/seguros/mis-seguros", acceso("INQUILINO"));
+        debePasar();
+        enviar(HttpMethod.GET, "/api/v1/seguros", acceso("INQUILINO"));
+        debeResponder(403); // la lista completa sigue siendo solo del administrador
+    }
+
     // ===== Tokens inválidos =====
 
     @Test
