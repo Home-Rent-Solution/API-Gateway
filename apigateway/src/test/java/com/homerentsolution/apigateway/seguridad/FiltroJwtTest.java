@@ -195,6 +195,26 @@ class FiltroJwtTest {
         debeResponder(403); // la lista completa sigue siendo solo del administrador
     }
 
+    @Test
+    void pagos_retornoDeWebpayPublico_pagarSoloInquilino_restoSoloAdmin() {
+        enviar(HttpMethod.POST, "/api/v1/pagos/webpay/retorno", null);
+        debePasar(); // Transbank devuelve el navegador sin token
+        enviar(HttpMethod.GET, "/api/v1/pagos/webpay/retorno", null);
+        debePasar();
+        enviar(HttpMethod.POST, "/api/v1/pagos/webpay", null);
+        debeResponder(401);
+        enviar(HttpMethod.POST, "/api/v1/pagos/webpay", acceso("ANFITRION"));
+        debeResponder(403);
+        enviar(HttpMethod.POST, "/api/v1/pagos/webpay", acceso("INQUILINO"));
+        debePasar();
+        enviar(HttpMethod.GET, "/api/v1/pagos", acceso("INQUILINO"));
+        debeResponder(403); // la lista de pagos es solo del administrador
+        enviar(HttpMethod.PUT, "/api/v1/pagos/1/confirmar", acceso("INQUILINO"));
+        debeResponder(403);
+        enviar(HttpMethod.GET, "/api/v1/pagos", acceso("ADMIN"));
+        debePasar();
+    }
+
     // ===== Tokens inválidos =====
 
     @Test
