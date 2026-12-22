@@ -116,6 +116,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
         if (HttpMethod.GET.equals(metodo) && ruta.startsWith("/api/v1/comentarios/propiedad/")) {
             return true; // las reseñas de una propiedad las ve cualquier visitante
         }
+        if (HttpMethod.GET.equals(metodo) && ruta.equals("/api/v1/seguros/planes")) {
+            return true; // los planes de seguro los ve cualquier visitante
+        }
         return HttpMethod.POST.equals(metodo) && ruta.equals("/api/v1/precios/calcular");
     }
 
@@ -137,6 +140,12 @@ public class FiltroJwt implements GlobalFilter, Ordered {
         }
         if (ruta.equals("/api/v1/comentarios") && HttpMethod.POST.equals(metodo)) {
             return "INQUILINO".equals(rol); // publicar una reseña
+        }
+        if (ruta.equals("/api/v1/seguros") && HttpMethod.POST.equals(metodo)) {
+            return "INQUILINO".equals(rol); // contratar un seguro para una reserva propia
+        }
+        if (ruta.equals("/api/v1/seguros/mis-seguros") && HttpMethod.GET.equals(metodo)) {
+            return "INQUILINO".equals(rol); // ver los seguros de sus reservas
         }
         return false;
     }
