@@ -119,6 +119,11 @@ public class FiltroJwt implements GlobalFilter, Ordered {
         if (HttpMethod.GET.equals(metodo) && ruta.equals("/api/v1/seguros/planes")) {
             return true; // los planes de seguro los ve cualquier visitante
         }
+        if (ruta.equals("/api/v1/pagos/webpay/retorno")
+                && (HttpMethod.GET.equals(metodo) || HttpMethod.POST.equals(metodo))) {
+            // Transbank devuelve el navegador sin token de sesión; MS-Pagos verifica el pago con Transbank
+            return true;
+        }
         return HttpMethod.POST.equals(metodo) && ruta.equals("/api/v1/precios/calcular");
     }
 
@@ -146,6 +151,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
         }
         if (ruta.equals("/api/v1/seguros/mis-seguros") && HttpMethod.GET.equals(metodo)) {
             return "INQUILINO".equals(rol); // ver los seguros de sus reservas
+        }
+        if (ruta.equals("/api/v1/pagos/webpay") && HttpMethod.POST.equals(metodo)) {
+            return "INQUILINO".equals(rol); // pagar con Webpay una reserva propia
         }
         return false;
     }
