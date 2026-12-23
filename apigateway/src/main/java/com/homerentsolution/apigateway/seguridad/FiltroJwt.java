@@ -155,6 +155,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
         if (ruta.equals("/api/v1/pagos/webpay") && HttpMethod.POST.equals(metodo)) {
             return "INQUILINO".equals(rol); // pagar con Webpay una reserva propia
         }
+        if (ruta.equals("/api/v1/mensajes/mis-mensajes") && HttpMethod.GET.equals(metodo)) {
+            return "INQUILINO".equals(rol); // ver sus propios avisos (Mis mensajes)
+        }
         return false;
     }
 

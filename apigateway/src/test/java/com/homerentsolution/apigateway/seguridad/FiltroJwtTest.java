@@ -215,7 +215,35 @@ class FiltroJwtTest {
         debePasar();
     }
 
+    @Test
+    void mensajes_verLosPropiosSoloInquilino_restoSoloAdmin() {
+        enviar(HttpMethod.GET, "/api/v1/mensajes/mis-mensajes", null);
+        debeResponder(401);
+        enviar(HttpMethod.GET, "/api/v1/mensajes/mis-mensajes", acceso("ANFITRION"));
+        debeResponder(403);
+        enviar(HttpMethod.GET, "/api/v1/mensajes/mis-mensajes", acceso("INQUILINO"));
+        debePasar();
+        enviar(HttpMethod.GET, "/api/v1/mensajes", acceso("INQUILINO"));
+        debeResponder(403); // todos los mensajes: solo el administrador
+        enviar(HttpMethod.GET, "/api/v1/mensajes/receptor/2", acceso("INQUILINO"));
+        debeResponder(403); // un inquilino no puede leer los avisos de otro
+    }
+
+    @Test
+    void bloquearInquilinosYVerificarAnfitriones_soloAdmin() {
+        enviar(HttpMethod.PUT, "/api/v1/inquilinos/1/bloquear", acceso("INQUILINO"));
+        debeResponder(403);
+        enviar(HttpMethod.PUT, "/api/v1/anfitriones/1/verificar", acceso("ANFITRION"));
+        debeResponder(403);
+        enviar(HttpMethod.PUT, "/api/v1/inquilinos/1/bloquear", acceso("ADMIN"));
+        debePasar();
+        enviar(HttpMethod.PUT, "/api/v1/anfitriones/1/verificar", acceso("ADMIN"));
+        debePasar();
+    }
+
     // ===== Tokens inválidos =====
+
+
 
     @Test
     void tokenDeRenovacion_noSirveParaEntrar() {
