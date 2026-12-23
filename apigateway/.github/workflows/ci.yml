@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    name: Compilar, probar y medir cobertura (Maven)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apigateway
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: apigateway/pom.xml
+
+      - name: Compilar, correr las pruebas y revisar la cobertura
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify
